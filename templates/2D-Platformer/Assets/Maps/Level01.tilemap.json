@@ -1,0 +1,9 @@
+{
+  "Name": "Level 01",
+  "Width": 32,
+  "Height": 18,
+  "TileWidth": 16,
+  "TileHeight": 16,
+  "Cells": [],
+  "Layers": [{ "Name": "Ground", "Visible": true, "Collision": true }]
+}

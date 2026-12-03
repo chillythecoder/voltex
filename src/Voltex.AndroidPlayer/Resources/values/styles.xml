@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="MyTheme.NoActionBar" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:colorAccent">#20D7F4</item>
+    <item name="android:windowLightStatusBar">false</item>
+  </style>
+</resources>

@@ -1,0 +1,9 @@
+{
+  "Name": "Main UI",
+  "Width": 320,
+  "Height": 180,
+  "Elements": [
+    { "$element": "UiLabel", "Name": "ScoreLabel", "X": 8, "Y": 8, "Width": 80, "Height": 16, "Text": "SCORE: 0000", "FontSize": 8 },
+    { "$element": "UiButton", "Name": "StartButton", "X": 120, "Y": 140, "Width": 80, "Height": 24, "Text": "START", "OnClickEvent": "StartGame" }
+  ]
+}

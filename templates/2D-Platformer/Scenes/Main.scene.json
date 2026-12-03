@@ -1,0 +1,43 @@
+{
+  "Name": "Main",
+  "Gravity": { "X": 0, "Y": 980 },
+  "Objects": [
+    {
+      "Name": "Player",
+      "Active": true,
+      "Transform": { "Position": { "X": 48, "Y": 48 }, "Scale": { "X": 1, "Y": 1 }, "RotationDegrees": 0 },
+      "Components": [
+        { "$component": "SpriteRenderer2D", "Sprite": "Assets/Sprites/player.png", "Tint": "#FFFFFF", "SortingOrder": 1 },
+        { "$component": "Rigidbody2D", "GravityScale": 1, "Mass": 1, "IsKinematic": false },
+        { "$component": "BoxCollider2D", "Size": { "X": 14, "Y": 14 }, "IsTrigger": false },
+        { "$component": "CharacterController2D", "MoveSpeed": 180, "JumpSpeed": 360, "Acceleration": 1800, "AirControl": 0.65 },
+        { "$component": "ScriptComponent", "ScriptPath": "Assets/Scripts/PlayerController.cs" }
+      ]
+    },
+    {
+      "Name": "Ground",
+      "Active": true,
+      "Transform": { "Position": { "X": 160, "Y": 160 } },
+      "Components": [
+        { "$component": "BoxCollider2D", "Size": { "X": 320, "Y": 24 }, "IsTrigger": false }
+      ]
+    },
+    {
+      "Name": "Main Camera",
+      "Active": true,
+      "Components": [
+        { "$component": "Camera2D", "Primary": true, "Zoom": 1, "ClearColor": "#171B25" }
+      ]
+    },
+    {
+      "Name": "Coin",
+      "Active": true,
+      "Transform": { "Position": { "X": 180, "Y": 110 } },
+      "Components": [
+        { "$component": "SpriteRenderer2D", "Sprite": "Assets/Sprites/coin.png", "Tint": "#FFFFFF", "SortingOrder": 2 },
+        { "$component": "CircleCollider2D", "Radius": 8, "IsTrigger": true },
+        { "$component": "Area2D", "Monitoring": true, "Monitorable": true, "EventName": "OnBodyEntered" }
+      ]
+    }
+  ]
+}

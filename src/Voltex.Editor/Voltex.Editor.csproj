@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0</TargetFramework><ApplicationIcon>../../assets/branding/voltex-icon.ico</ApplicationIcon><RootNamespace>Voltex.Editor</RootNamespace></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
+    <ProjectReference Include="../Voltex.Core/Voltex.Core.csproj" />
+      <Content Include="../../assets/branding/voltex-logo.png" Link="assets/voltex-logo.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../assets/branding/voltex-icon.png" Link="assets/voltex-icon.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

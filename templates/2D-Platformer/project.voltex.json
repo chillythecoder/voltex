@@ -1,0 +1,12 @@
+{
+  "Name": "Pixel Platformer",
+  "EngineVersion": "1.0.0",
+  "DisplayVersion": "1.0 Zero",
+  "Template": "2D Platformer",
+  "StartupScene": "Scenes/Main.scene.json",
+  "ScriptLanguage": "C#",
+  "TargetWidth": 320,
+  "TargetHeight": 180,
+  "PixelPerfect": true,
+  "BuildTargets": ["win-x64", "osx-arm64", "osx-x64", "linux-x64", "android-arm64"]
+}

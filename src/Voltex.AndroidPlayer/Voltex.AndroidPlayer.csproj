@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net10.0-android</TargetFramework><SupportedOSPlatformVersion>23</SupportedOSPlatformVersion><TargetSdkVersion>35</TargetSdkVersion>
+    <ApplicationId>com.voltex.engine.player</ApplicationId><ApplicationVersion>1</ApplicationVersion><ApplicationDisplayVersion>1.0 Zero</ApplicationDisplayVersion>
+    <AndroidPackageFormat>apk</AndroidPackageFormat><Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Android" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <ProjectReference Include="../Voltex.Core/Voltex.Core.csproj" />
+  </ItemGroup>
+</Project>
