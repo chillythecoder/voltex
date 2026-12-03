@@ -1,0 +1,103 @@
+name: Package Voltex Release
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            os: windows-latest
+            ext: zip
+          - rid: osx-arm64
+            os: macos-latest
+            ext: zip
+          - rid: osx-x64
+            os: macos-latest
+            ext: zip
+          - rid: linux-x64
+            os: ubuntu-latest
+            ext: tar.gz
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Publish Hub
+        run: dotnet publish src/Voltex.Hub/Voltex.Hub.csproj -c Release -r ${{ matrix.rid }} --self-contained true -o artifacts/VoltexHub
+      - name: Publish Editor
+        run: dotnet publish src/Voltex.Editor/Voltex.Editor.csproj -c Release -r ${{ matrix.rid }} --self-contained true -o artifacts/VoltexEditor
+      - name: Bundle apps
+        shell: bash
+        run: |
+          mkdir -p "artifacts/Voltex-${{ matrix.rid }}"
+          if [[ "${{ matrix.rid }}" == osx-* ]]; then
+            mkdir -p "artifacts/Voltex-${{ matrix.rid }}/VoltexHub.app/Contents/MacOS"
+            cp -R artifacts/VoltexHub/. "artifacts/Voltex-${{ matrix.rid }}/VoltexHub.app/Contents/MacOS/"
+            mkdir -p "artifacts/Voltex-${{ matrix.rid }}/VoltexEditor.app/Contents/MacOS"
+            cp -R artifacts/VoltexEditor/. "artifacts/Voltex-${{ matrix.rid }}/VoltexEditor.app/Contents/MacOS/"
+            cat > "artifacts/Voltex-${{ matrix.rid }}/VoltexHub.app/Contents/Info.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict><key>CFBundleExecutable</key><string>Voltex.Hub</string><key>CFBundleIdentifier</key><string>com.voltex.hub</string><key>CFBundleName</key><string>Voltex Hub</string><key>CFBundlePackageType</key><string>APPL</string><key>CFBundleVersion</key><string>1.0.0</string></dict></plist>
+          PLIST
+            cat > "artifacts/Voltex-${{ matrix.rid }}/VoltexEditor.app/Contents/Info.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict><key>CFBundleExecutable</key><string>Voltex.Editor</string><key>CFBundleIdentifier</key><string>com.voltex.editor</string><key>CFBundleName</key><string>Voltex Editor</string><key>CFBundlePackageType</key><string>APPL</string><key>CFBundleVersion</key><string>1.0.0</string></dict></plist>
+          PLIST
+          else
+            cp -R artifacts/VoltexHub/. "artifacts/Voltex-${{ matrix.rid }}/"
+            mkdir -p "artifacts/Voltex-${{ matrix.rid }}/Editor"
+            cp -R artifacts/VoltexEditor/. "artifacts/Voltex-${{ matrix.rid }}/Editor/"
+          fi
+      - name: Archive
+        shell: bash
+        run: |
+          python - <<'PY'
+          import shutil
+          rid = "${{ matrix.rid }}"
+          ext = "${{ matrix.ext }}"
+          if ext == "zip":
+              shutil.make_archive(f"Voltex-{rid}", "zip", "artifacts", f"Voltex-{rid}")
+          else:
+              shutil.make_archive(f"Voltex-{rid}", "gztar", "artifacts", f"Voltex-{rid}")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Voltex-${{ matrix.rid }}
+          path: Voltex-${{ matrix.rid }}.${{ matrix.ext }}
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: dotnet workload install android
+      - run: dotnet publish src/Voltex.AndroidPlayer/Voltex.AndroidPlayer.csproj -c Release -f net10.0-android -p:AndroidPackageFormat=apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Voltex-Android-APK
+          path: src/Voltex.AndroidPlayer/bin/Release/net10.0-android/publish/*.apk
+  publish-release:
+    needs: [ desktop, android ]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-assets/**/*
