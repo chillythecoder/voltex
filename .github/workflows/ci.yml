@@ -1,40 +1,119 @@
+
 name: Build Voltex
+
 on:
   push:
     branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
+
 jobs:
   desktop:
-    name: Desktop build (${{ matrix.os }})
+    name: Desktop build (${{ matrix.rid }})
     strategy:
       fail-fast: false
       matrix:
-        os: [ windows-latest, macos-latest, ubuntu-latest ]
+        include:
+          - os: windows-latest
+            rid: win-x64
+          - os: macos-latest
+            rid: osx-arm64
+          - os: ubuntu-latest
+            rid: linux-x64
+
     runs-on: ${{ matrix.os }}
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - name: Restore
+
+      - name: Restore solution
         run: dotnet restore Voltex.sln
-      - name: Build
+
+      - name: Build solution
         run: dotnet build Voltex.sln -c Release --no-restore
+
+      - name: Publish Voltex Hub
+        run: >
+          dotnet publish src/Voltex.Hub/Voltex.Hub.csproj
+          -c Release
+          -r ${{ matrix.rid }}
+          --self-contained true
+          -o artifacts/VoltexHub
+
+      - name: Publish Voltex Editor
+        run: >
+          dotnet publish src/Voltex.Editor/Voltex.Editor.csproj
+          -c Release
+          -r ${{ matrix.rid }}
+          --self-contained true
+          -o artifacts/VoltexEditor
+
+      - name: Upload desktop applications
+        uses: actions/upload-artifact@v4
+        with:
+          name: Voltex-Desktop-${{ matrix.rid }}
+          path: |
+            artifacts/VoltexHub/
+            artifacts/VoltexEditor/
+          if-no-files-found: error
+          retention-days: 30
+
   android-apk:
     name: Android APK build
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - uses: actions/setup-java@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - name: Install Android workload
         run: dotnet workload install android
-      - name: Build APK
-        run: dotnet publish src/Voltex.AndroidPlayer/Voltex.AndroidPlayer.csproj -c Release -f net10.0-android -p:AndroidPackageFormat=apk
+
+      - name: Build Android APK
+        run: >
+          dotnet publish
+          src/Voltex.AndroidPlayer/Voltex.AndroidPlayer.csproj
+          -c Release
+          -f net10.0-android
+          -p:AndroidPackageFormat=apk
+
+      - name: Collect APK
+        shell: bash
+        run: |
+          mkdir -p artifacts/Android
+
+          APK=$(find src/Voltex.AndroidPlayer/bin/Release/net10.0-android \
+            -type f -name "*.apk" | head -n 1)
+
+          if [ -z "$APK" ]; then
+            echo "ERROR: No APK was generated."
+            exit 1
+          fi
+
+          cp "$APK" artifacts/Android/Voltex.apk
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Voltex-Android-APK
+          path: artifacts/Android/Voltex.apk
+          if-no-files-found: error
+          retention-days: 30
